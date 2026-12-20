@@ -51,7 +51,7 @@ const en = {
     lawValue: "OHADA Uniform Acts, CEMAC and Cameroonian law",
   },
   home: {
-    metaTitle: "The Abeng Law Firm | A full-service law firm",
+    metaTitle: "Full-Service Law Firm in Cameroon | The Abeng Law Firm",
     /** The line under the two large words: [before, in gold, after]. */
     heroLine: ["A", "full-service", "law firm"],
     /** The two large words of the opening section. Interim wording, for the firm to approve. */
@@ -329,7 +329,7 @@ const fr: Dictionary = {
     lawValue: "Actes uniformes OHADA, droit CEMAC et droit camerounais",
   },
   home: {
-    metaTitle: "The Abeng Law Firm | Un cabinet d’avocats pluridisciplinaire",
+    metaTitle: "Cabinet d’avocats pluridisciplinaire au Cameroun | The Abeng Law Firm",
     heroLine: ["Un cabinet d’avocats", "pluridisciplinaire", ""],
     heroWords: ["L'expérience", "compte"],
     heroLede:
