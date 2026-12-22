@@ -4,6 +4,7 @@ import { ConfirmAction, SubmitButton } from "@/components/admin/client";
 import { Badge, EmptyState, Notice, PageHeader, panelClass } from "@/components/admin/ui";
 import { getAdminLocale, getT } from "@/lib/admin-i18n/server";
 import { requireStaff } from "@/lib/auth";
+import { classifyWebsiteMessage } from "@/lib/notify";
 import { dueWithin, purgeExpired, retainUntil } from "@/lib/retention";
 import { deleteMessage, setMessageClosed, setMessageStatus } from "../../actions/misc";
 
@@ -13,9 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type View = "inbox" | "due" | "archives";
 
-export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ vue?: string; ok?: string; erreur?: string; q?: string }> }) {
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ vue?: string; ok?: string; erreur?: string; q?: string; categorie?: string }> }) {
   const { supabase } = await requireStaff();
-  const { vue, ok, erreur, q } = await searchParams;
+  const { vue, ok, erreur, q, categorie } = await searchParams;
+  const category = categorie === "application" || categorie === "promotion" || categorie === "enquiry" ? categorie : "all";
   const view: View = vue === "archives" ? "archives" : vue === "echeance" ? "due" : "inbox";
   const search = (q ?? "").trim().slice(0, 100);
 
@@ -27,7 +29,9 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   if (view === "inbox") query = query.neq("status", "archived");
   if (search) query = query.or(`email.ilike.%${search.replace(/[%,()]/g, "")}%,name.ilike.%${search.replace(/[%,()]/g, "")}%`);
   const { data } = await query;
-  const messages = view === "due" ? (data ?? []).filter((m) => dueWithin(m, 31)).sort((a, b) => (retainUntil(a)?.getTime() ?? 0) - (retainUntil(b)?.getTime() ?? 0)) : (data ?? []);
+  const viewMessages = view === "due" ? (data ?? []).filter((m) => dueWithin(m, 31)).sort((a, b) => (retainUntil(a)?.getTime() ?? 0) - (retainUntil(b)?.getTime() ?? 0)) : (data ?? []);
+
+  const messages = category === "all" ? viewMessages : viewMessages.filter((m) => classifyWebsiteMessage(m) === category);
 
   const t = await getT();
   const locale = await getAdminLocale();
@@ -39,6 +43,17 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     </Link>
   );
   const small = "btn btn-quiet min-h-9 px-3 py-1.5 text-[0.875rem]";
+  const labels = locale === "en"
+    ? { all: "All messages", enquiry: "Enquiries", application: "Applications", promotion: "Possible promotions" }
+    : { all: "Tous les messages", enquiry: "Demandes", application: "Candidatures", promotion: "Promotions possibles" };
+  const categoryHref = (key: keyof typeof labels) => {
+    const params = new URLSearchParams();
+    if (view !== "inbox") params.set("vue", view === "due" ? "echeance" : "archives");
+    if (search) params.set("q", search);
+    if (key !== "all") params.set("categorie", key);
+    return `/admin/messages${params.size ? `?${params}` : ""}`;
+  };
+
 
   return (
     <>
@@ -65,7 +80,19 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
             "Durée de conservation (avis de confidentialité) : une demande est supprimée du site six mois après sa clôture ; une candidature, six mois après la décision (enregistrée en la clôturant) ou, sans décision, six mois après sa réception. La suppression est automatique chaque jour. Les copies reçues dans la boîte email du cabinet doivent être supprimées à la même date par le cabinet.",
           )}
         </p>
+        <nav className="mt-4 flex flex-wrap gap-1" aria-label={locale === "en" ? "Message category" : "Catégorie de message"}>
+          {(Object.keys(labels) as (keyof typeof labels)[]).map((key) => (
+            <Link key={key} href={categoryHref(key)} aria-current={category === key ? "page" : undefined}
+              className="rounded-full px-3.5 py-1.5 text-[0.875rem] text-ink-soft hover:bg-white aria-[current=page]:bg-charcoal aria-[current=page]:text-white">
+              {labels[key]}
+            </Link>
+          ))}
+        </nav>
+        <p className="mt-2 text-[0.8125rem] text-slate">
+          {locale === "en" ? "Possible promotions are flagged for review only. All submissions remain available under All messages." : "Les promotions possibles sont signalées pour vérification uniquement. Toutes les demandes restent accessibles sous Tous les messages."}
+        </p>
         <form className="mt-4 flex flex-wrap gap-2" role="search">
+          {category !== "all" && <input type="hidden" name="categorie" value={category} />}
           {view !== "inbox" && <input type="hidden" name="vue" value={view === "due" ? "echeance" : "archives"} />}
           <input name="q" defaultValue={search} placeholder={t("Rechercher un nom ou une adresse email")} className="min-w-56 flex-1 rounded-xl border border-rule bg-white px-4 py-2 text-[0.9375rem]" />
           <button className="btn btn-quiet min-h-10 px-4">{t("Rechercher")}</button>
@@ -82,12 +109,14 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
           {messages.map((m) => {
             const end = retainUntil(m);
             const isApplication = m.kind === "application";
+            const isPromotion = classifyWebsiteMessage(m) === "promotion";
             return (
               <li key={m.id} id={`m-${m.id}`} className={`${panelClass} scroll-mt-6 p-5 ${m.status === "new" ? "border-l-4 border-l-gold" : ""}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-medium">
                       {m.name} {m.status === "new" && <Badge tone="gold">{t("Nouveau")}</Badge>} {isApplication && <Badge tone="blue">{t("Candidature")}</Badge>}{" "}
+                      {isPromotion && <Badge tone="amber">{locale === "en" ? "Possible promotion" : "Promotion possible"}</Badge>}{" "}
                       {m.closed_at && <Badge tone="green">{isApplication ? t("Décision prise") : t("Clôturée")}</Badge>}
                     </p>
                     <p className="text-[0.875rem] text-ink-soft">
