@@ -25,7 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!member) return {};
   const description = member.metaDescription || summarize(member.bio[0] ?? member.title);
   return {
-    title: `${member.name} | ${member.title}`,
+    title: member.slug === "terence-tamuno"
+      ? `${member.name} | ${locale === "fr" ? "Finance et logistique" : "Finance and Logistics"}`
+      : member.slug === "yakong-innocentia"
+        ? `${member.name} | ${locale === "fr" ? "Assistante de direction" : "Executive Assistant"}`
+        : `${member.name} | ${member.title}`,
     description,
     alternates: alternatesFor({ en: href("en", "team", slug), fr: href("fr", "team", slug) }, locale),
     openGraph: {
