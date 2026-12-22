@@ -128,7 +128,7 @@ export function ArticleCard({ article, locale, dict }: { article: Article; local
     <article className="card card-hover group flex h-full flex-col overflow-hidden">
       <Link href={link} tabIndex={-1} aria-hidden className="relative block aspect-[16/10] overflow-hidden bg-stone-deep">
         {article.cover ? (
-          <Image src={article.cover} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: "50% 25%" }} />
+          <Image src={article.cover} alt={article.coverAlt || ""} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: "50% 25%" }} />
         ) : (
           <Image src="/images/crest.png" alt="" width={96} height={96} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-60" />
         )}

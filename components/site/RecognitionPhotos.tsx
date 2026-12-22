@@ -73,7 +73,7 @@ function usePhotoViewer(photos: RecognitionPhoto[], labels: Labels) {
 function PhotoButton({ photo, label, onOpen, sizes, className }: { photo: RecognitionPhoto; label: string; onOpen: () => void; sizes: string; className: string }) {
   return (
     <button type="button" onClick={onOpen} aria-label={`${label}: ${photo.label}`} className={`group relative block overflow-hidden bg-stone-deep ${className}`}>
-      <Image src={photo.src} alt="" fill sizes={sizes} className="object-contain p-1.5 transition-transform duration-500 group-hover:scale-[1.04]" />
+      <Image src={photo.src} alt={photo.label} fill sizes={sizes} className="object-contain p-1.5 transition-transform duration-500 group-hover:scale-[1.04]" />
       <span aria-hidden className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         <Expand className="h-3.5 w-3.5" />
       </span>
@@ -111,7 +111,7 @@ export function RecognitionStrip({ photos, label, labels }: { photos: Recognitio
         {photos.map((p, i) => (
           <li key={p.src} className="w-[24%] flex-none snap-start md:w-[calc((100%-4*var(--gap))/5)]">
             <button type="button" onClick={() => open(i)} aria-label={`${labels.enlarge}: ${p.label}`} className="group relative block aspect-square w-full">
-              <Image src={p.cutout ?? p.src} alt="" fill sizes="(min-width: 768px) 10rem, 30vw" className="object-contain object-bottom drop-shadow-[0_8px_12px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:scale-105" />
+              <Image src={p.cutout ?? p.src} alt={p.label} fill sizes="(min-width: 768px) 10rem, 30vw" className="object-contain object-bottom drop-shadow-[0_8px_12px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:scale-105" />
             </button>
           </li>
         ))}
