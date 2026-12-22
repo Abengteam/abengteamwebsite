@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...vercelAliasRedirect,
+      { source: "/home", destination: "/en", permanent: true },
+      { source: "/en/home", destination: "/en", permanent: true },
+      { source: "/fr/home", destination: "/fr", permanent: true },
       ...localizedSegments.flatMap(({ en, fr }) => [
         { source: `/fr/${en}`, destination: `/fr/${fr}`, permanent: true },
         { source: `/fr/${en}/:path*`, destination: `/fr/${fr}/:path*`, permanent: true },
