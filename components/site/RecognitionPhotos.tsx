@@ -211,19 +211,21 @@ const kindIcons: Record<RecognitionKind, LucideIcon> = { ranking: BarChart3, awa
 
 /** A description as written in the dashboard: line breaks kept, web addresses made into links. */
 function DetailText({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  // Keep existing bare links and support descriptive Markdown-style links.
+  const parts = text.split(/(\[[^\]\r\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s]+)/g);
   return (
     <>
       {parts.map((part, i) => {
         if (i % 2 === 0) return part;
-        // A full stop that ends the sentence is not part of the address.
-        const url = part.replace(/[.,;:]+$/, "");
+        const named = part.match(/^\[([^\]\r\n]+)\]\((https?:\/\/[^\s)]+)\)$/);
+        // A full stop that ends the sentence is not part of a bare address.
+        const url = named?.[2] ?? part.replace(/[.,;:]+$/, "");
         return (
           <span key={i}>
             <a href={url} target="_blank" rel="noopener noreferrer" className="break-all text-gold-dark underline underline-offset-2 hover:text-ink">
-              {url}
+              {named?.[1] ?? url}
             </a>
-            {part.slice(url.length)}
+            {named ? null : part.slice(url.length)}
           </span>
         );
       })}
