@@ -14,7 +14,6 @@ The backend is Supabase (database, logins, image storage) plus Vercel (hosting a
 | Account | State | What it affects |
 | --- | --- | --- |
 | **Supabase** (project `ksnqtrbutyzqakvaqhhq`, region Paris) | Working. The site reads and writes it normally. | Database, dashboard logins, uploaded images. |
-| **Supabase connector inside Claude** | **Disconnected.** | Only Claude's ability to change the database for you. The site does not use it. |
 | **Vercel** (project `abengtest`) | Working; deploys automatically from GitHub. | Hosting. One setting is wrong (see step A). |
 | **GitHub** (`VyniTchuelachue/abengtest`) | Working. | Source code; every push redeploys the test site. |
 | **Resend** (email sending) | **Not created yet.** | Email alerts for contact messages and job applications; invitation and password emails (step D). |
@@ -38,7 +37,6 @@ The backend is Supabase (database, logins, image storage) plus Vercel (hosting a
 | D | Create Resend, verify the firm's domain, connect it, fix the email links | Without it: no email to contact@theabenglawfirm.com, and Supabase can't reliably send invitations or password resets. |
 | E | Add `SUPABASE_SECRET_KEY` in Vercel (if not already there) | Needed to invite users from **Utilisateurs**. |
 | F | Change the temporary admin password | The current one was generated during setup. |
-| G | Optional: reconnect Supabase in Claude | Only if you want Claude to make database changes (for example the dashboard field for the profile-page photos). |
 
 ---
 
@@ -133,12 +131,6 @@ and allow `theabenglawfirm.com` mail sent through Resend.
    stored in `ADMIN_ACCESS.local.md` (in the project folder; that file is never uploaded to GitHub).
 2. **Mon compte** → set a new password of 10+ characters → save.
 3. Delete `ADMIN_ACCESS.local.md` or remove the password line from it.
-
-### G. Optional: reconnect Supabase for Claude
-
-Claude desktop app → **Settings** → **Connectors** → **Supabase** → disconnect, then connect again and approve access
-to the project. Start a new session afterwards. Then Claude can, for example, add the dashboard field for the profile-page
-photos (that part is ready but needs one new database column).
 
 ---
 
