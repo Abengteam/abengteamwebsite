@@ -3,7 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 type Enums = {
   article_status: "draft" | "published";
-  message_status: "new" | "read" | "archived";
+  message_status: "new" | "read" | "archived" | "spam";
   practice_group: "transactions" | "regulatory" | "disputes" | "sectors";
   profile_status: "published" | "hidden" | "inactive";
   staff_role: "admin" | "editor";

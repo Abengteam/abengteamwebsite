@@ -6,19 +6,19 @@ import { getAdminLocale, getT } from "@/lib/admin-i18n/server";
 import { requireStaff } from "@/lib/auth";
 import { classifyWebsiteMessage } from "@/lib/notify";
 import { dueWithin, purgeExpired, retainUntil } from "@/lib/retention";
-import { deleteMessage, setMessageClosed, setMessageStatus } from "../../actions/misc";
+import { deleteMessage, setMessageClosed, setMessageSpam, setMessageStatus } from "../../actions/misc";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("Messages") };
 }
 
-type View = "inbox" | "due" | "archives";
+type View = "inbox" | "due" | "archives" | "spam";
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ vue?: string; ok?: string; erreur?: string; q?: string; categorie?: string }> }) {
   const { supabase } = await requireStaff();
   const { vue, ok, erreur, q, categorie } = await searchParams;
   const category = categorie === "application" || categorie === "promotion" || categorie === "enquiry" ? categorie : "all";
-  const view: View = vue === "archives" ? "archives" : vue === "echeance" ? "due" : "inbox";
+  const view: View = vue === "archives" ? "archives" : vue === "echeance" ? "due" : vue === "spam" ? "spam" : "inbox";
   const search = (q ?? "").trim().slice(0, 100);
 
   // Records past their retention period are deleted before the list is read (the daily job does the same).
@@ -26,9 +26,10 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
 
   let query = supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(300);
   if (view === "archives") query = query.eq("status", "archived");
-  if (view === "inbox") query = query.neq("status", "archived");
+  if (view === "inbox") query = query.neq("status", "archived").neq("status", "spam");
+  if (view === "spam") query = query.eq("status", "spam");
   if (search) query = query.or(`email.ilike.%${search.replace(/[%,()]/g, "")}%,name.ilike.%${search.replace(/[%,()]/g, "")}%`);
-  const { data } = await query;
+  const { data, error: loadError } = await query;
   const viewMessages = view === "due" ? (data ?? []).filter((m) => dueWithin(m, 31)).sort((a, b) => (retainUntil(a)?.getTime() ?? 0) - (retainUntil(b)?.getTime() ?? 0)) : (data ?? []);
 
   const messages = category === "all" ? viewMessages : viewMessages.filter((m) => classifyWebsiteMessage(m) === category);
@@ -48,7 +49,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     : { all: "Tous les messages", enquiry: "Demandes", application: "Candidatures", promotion: "Promotions possibles" };
   const categoryHref = (key: keyof typeof labels) => {
     const params = new URLSearchParams();
-    if (view !== "inbox") params.set("vue", view === "due" ? "echeance" : "archives");
+    if (view !== "inbox") params.set("vue", view === "due" ? "echeance" : view);
     if (search) params.set("q", search);
     if (key !== "all") params.set("categorie", key);
     return `/admin/messages${params.size ? `?${params}` : ""}`;
@@ -65,9 +66,14 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
             {tab("inbox", t("Boîte de réception"), "/admin/messages")}
             {tab("due", t("À supprimer bientôt"), "/admin/messages?vue=echeance")}
             {tab("archives", t("Archives"), "/admin/messages?vue=archives")}
+            {tab("spam", locale === "en" ? "Spam" : "Indésirables", "/admin/messages?vue=spam")}
           </nav>
         }
       />
+      {loadError && <Notice tone="error">{locale === "en" ? "Messages could not be loaded. Refresh the page or contact your administrator." : "Impossible de charger les messages. Actualisez la page ou contactez votre administrateur."}</Notice>}
+      {ok === "spam" && <Notice tone="success">{locale === "en" ? "Message moved to Spam. You may restore it at any time." : "Message déplacé dans les indésirables. Vous pouvez le restaurer à tout moment."}</Notice>}
+      {ok === "restored" && <Notice tone="success">{locale === "en" ? "Message restored to the inbox as unread." : "Message restauré dans la boîte de réception comme non lu."}</Notice>}
+      {erreur === "spam" && <Notice tone="error">{locale === "en" ? "The message could not be moved. Please refresh and try again." : "Le message n’a pas pu être déplacé. Actualisez la page et réessayez."}</Notice>}
       {ok === "supprime" && <Notice tone="success">{t("Message supprimé du site, avec son CV le cas échéant. Supprimez aussi la copie reçue dans la boîte email du cabinet.")}</Notice>}
       {erreur === "cv" && <Notice tone="error">{t("Le CV n'a pas pu être supprimé ; le message a été conservé. Réessayez.")}</Notice>}
       {purged && purged.records > 0 && (
@@ -89,11 +95,11 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
           ))}
         </nav>
         <p className="mt-2 text-[0.8125rem] text-slate">
-          {locale === "en" ? "Possible promotions are flagged for review only. All submissions remain available under All messages." : "Les promotions possibles sont signalées pour vérification uniquement. Toutes les demandes restent accessibles sous Tous les messages."}
+          {locale === "en" ? "Possible promotions are flagged for review only. All new submissions reach the inbox and retain email notifications. Only staff may move messages to Spam; they can be restored." : "Les promotions possibles sont signalées pour vérification uniquement. Toute nouvelle demande arrive dans la boîte de réception et conserve sa notification par email. Seuls les membres du personnel peuvent déplacer un message dans les indésirables et le restaurer."}
         </p>
         <form className="mt-4 flex flex-wrap gap-2" role="search">
           {category !== "all" && <input type="hidden" name="categorie" value={category} />}
-          {view !== "inbox" && <input type="hidden" name="vue" value={view === "due" ? "echeance" : "archives"} />}
+          {view !== "inbox" && <input type="hidden" name="vue" value={view === "due" ? "echeance" : view} />}
           <input name="q" defaultValue={search} placeholder={t("Rechercher un nom ou une adresse email")} className="min-w-56 flex-1 rounded-xl border border-rule bg-white px-4 py-2 text-[0.9375rem]" />
           <button className="btn btn-quiet min-h-10 px-4">{t("Rechercher")}</button>
         </form>
@@ -101,8 +107,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
 
       {messages.length === 0 ? (
         <EmptyState
-          title={view === "archives" ? t("Aucun message archivé") : view === "due" ? t("Aucune suppression prévue dans les 30 jours") : t("Aucun message")}
-          body={view === "archives" ? t("Les messages archivés apparaîtront ici.") : view === "due" ? t("Les messages dont la durée de conservation se termine bientôt apparaîtront ici.") : t("Les demandes envoyées depuis les pages Contact et Recrutement du site apparaîtront ici.")}
+          title={view === "spam" ? (locale === "en" ? "No spam messages" : "Aucun message indésirable") : view === "archives" ? t("Aucun message archivé") : view === "due" ? t("Aucune suppression prévue dans les 30 jours") : t("Aucun message")}
+          body={view === "spam" ? (locale === "en" ? "Messages manually moved to Spam will appear here." : "Les messages déplacés manuellement dans les indésirables apparaîtront ici.") : view === "archives" ? t("Les messages archivés apparaîtront ici.") : view === "due" ? t("Les messages dont la durée de conservation se termine bientôt apparaîtront ici.") : t("Les demandes envoyées depuis les pages Contact et Recrutement du site apparaîtront ici.")}
         />
       ) : (
         <ul className="space-y-4">
@@ -116,6 +122,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <div>
                     <p className="font-medium">
                       {m.name} {m.status === "new" && <Badge tone="gold">{t("Nouveau")}</Badge>} {isApplication && <Badge tone="blue">{t("Candidature")}</Badge>}{" "}
+                      {m.status === "spam" && <Badge tone="amber">{locale === "en" ? "Spam" : "Indésirable"}</Badge>}{" "}
                       {isPromotion && <Badge tone="amber">{locale === "en" ? "Possible promotion" : "Promotion possible"}</Badge>}{" "}
                       {m.closed_at && <Badge tone="green">{isApplication ? t("Décision prise") : t("Clôturée")}</Badge>}
                     </p>
@@ -178,13 +185,22 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                       {m.closed_at ? t("Rouvrir") : isApplication ? t("Enregistrer la décision") : t("Clôturer la demande")}
                     </SubmitButton>
                   </form>
-                  <form action={setMessageStatus}>
+                  {m.status !== "spam" && <form action={setMessageStatus}>
                     <input type="hidden" name="id" value={m.id} />
                     <input type="hidden" name="status" value={m.status === "archived" ? "read" : "archived"} />
                     <SubmitButton pendingLabel="…" className={small}>
                       {m.status === "archived" ? t("Restaurer") : t("Archiver")}
                     </SubmitButton>
-                  </form>
+                  </form>}
+                  {(m.status === "spam" || (view === "inbox" && m.status !== "archived")) && (
+                    <form action={setMessageSpam}>
+                      <input type="hidden" name="id" value={m.id} />
+                      <input type="hidden" name="move" value={m.status === "spam" ? "restore" : "spam"} />
+                      <SubmitButton pendingLabel="…" className={small}>
+                        {m.status === "spam" ? (locale === "en" ? "Restore to inbox" : "Restaurer dans la boîte de réception") : (locale === "en" ? "Move to Spam" : "Marquer comme indésirable")}
+                      </SubmitButton>
+                    </form>
+                  )}
                   <a href={`/admin/messages/${m.id}/export`} className={small}>
                     {t("Exporter les données")}
                   </a>

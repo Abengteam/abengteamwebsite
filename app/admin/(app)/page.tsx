@@ -26,7 +26,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     count("team_members", "status", "published"),
     count("contact_messages", "status", "new"),
     supabase.from("articles").select("id, title_fr, title_en, status, published_at, updated_at").order("updated_at", { ascending: false }).limit(5),
-    supabase.from("contact_messages").select("id, name, subject, created_at, status").order("created_at", { ascending: false }).limit(5),
+    supabase.from("contact_messages").select("id, name, subject, created_at, status").neq("status", "spam").order("created_at", { ascending: false }).limit(5),
   ]);
 
   const stats = [
