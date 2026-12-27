@@ -7,8 +7,7 @@ import { formTexts, privacyNotice } from "@/lib/privacy-content";
 import { href, type Locale } from "@/lib/routes";
 
 /**
- * Optional tools need prior consent. Maps and cookie-free audience measurement each require a separate
- * choice. Previously saved map preferences never imply consent to analytics.
+ * Google Maps needs separate prior consent. Preserve previously recorded analytics refusals.
  */
 type Prefs = { maps: boolean; analytics?: boolean };
 const KEY = "privacy-preferences";
@@ -73,13 +72,11 @@ export function PrivacyPreferencesDialog({ locale }: { locale: Locale }) {
   const notice = privacyNotice[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const [maps, setMaps] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
 
   useEffect(() => {
     const open = () => {
       const prefs = snapshot();
       setMaps(prefs?.maps === true);
-      setAnalytics(prefs?.analytics === true);
       dialog.current?.showModal();
     };
     window.addEventListener(OPEN, open);
@@ -87,7 +84,7 @@ export function PrivacyPreferencesDialog({ locale }: { locale: Locale }) {
   }, []);
 
   const choose = (next: Prefs) => {
-    savePrefs(next);
+    savePrefs({ ...next, analytics: snapshot()?.analytics });
     dialog.current?.close();
   };
 
@@ -124,18 +121,11 @@ export function PrivacyPreferencesDialog({ locale }: { locale: Locale }) {
             <span className="block text-slate">Contact</span>
           </span>
         </label>
-        <label className="mt-3 flex items-start gap-3 rounded-xl border border-rule p-4 text-[0.9375rem]">
-          <input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 h-4 w-4 accent-gold" />
-          <span>
-            <span className="font-medium">{locale === "fr" ? "Mesure d’audience" : "Audience measurement"}</span>
-            <span className="block text-slate">{analyticsDescription[locale]}</span>
-          </span>
-        </label>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" onClick={() => choose({ maps: false, analytics: false })} className="btn btn-quiet">
+          <button type="button" onClick={() => choose({ maps: false })} className="btn btn-quiet">
             {t.rejectOptional}
           </button>
-          <button type="button" onClick={() => choose({ maps, analytics })} className="btn btn-gold">
+          <button type="button" onClick={() => choose({ maps })} className="btn btn-gold">
             {t.acceptSelected}
           </button>
         </div>
@@ -165,35 +155,14 @@ export function ConsentedMap({ locale, src, title }: { locale: Locale; src: stri
 
 const noSubscribe = () => () => {};
 
-const analyticsDescription = {
-  en: "Vercel Web Analytics measures public page visits, referral sources and broad audience statistics without advertising cookies or access to form contents. You can withdraw consent at any time.",
-  fr: "Vercel Web Analytics mesure les visites des pages publiques, les sources de trafic et les statistiques générales d’audience, sans cookies publicitaires ni accès au contenu des formulaires. Vous pouvez retirer votre consentement à tout moment.",
-};
-
-/** A compact, non-blocking choice for new visitors and those with older map-only preferences. */
-export function AnalyticsConsent({ locale }: { locale: Locale }) {
-  const prefs = usePrivacyPrefs();
-  const t = formTexts[locale];
-  // On the initial server render no analytics script or banner is inserted. The banner is shown
-  // only once the browser has loaded its preferences; no default acceptance.
-  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
-  if (!mounted || typeof prefs?.analytics === "boolean") return null;
-  const choose = (analytics: boolean) => savePrefs({ maps: prefs?.maps === true, analytics });
-  return (
-    <aside aria-label={locale === "fr" ? "Mesure d’audience facultative" : "Optional audience measurement"} className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[42rem] rounded-xl border border-rule bg-white p-4 text-ink shadow-xl sm:p-5">
-      <p className="text-[0.875rem] leading-relaxed text-ink-soft">{analyticsDescription[locale]}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-quiet" onClick={() => choose(false)}>{locale === "fr" ? "Refuser" : "Decline"}</button>
-        <button type="button" className="btn btn-gold" onClick={() => choose(true)}>{locale === "fr" ? "Autoriser la mesure d’audience" : "Allow analytics"}</button>
-        <button type="button" className="link text-[0.875rem]" onClick={openPrivacyPreferences}>{t.preferencesLabel}</button>
-      </div>
-    </aside>
-  );
+/** Honour earlier refusals and browser-level privacy signals. */
+function analyticsAllowed() {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return snapshot()?.analytics !== false && nav.globalPrivacyControl !== true && nav.doNotTrack !== "1";
 }
 
-/** Re-check consent for every event, including after withdrawal or on another browser tab. */
 function filterAnalytics(event: BeforeSendEvent): BeforeSendEvent | null {
-  if (snapshot()?.analytics !== true || event.type !== "pageview") return null;
+  if (!analyticsAllowed() || event.type !== "pageview") return null;
   try {
     const url = new URL(event.url, window.location.origin);
     if (url.origin !== window.location.origin || !/^\/(?:en|fr)(?:\/|$)/.test(url.pathname)) return null;
@@ -205,8 +174,9 @@ function filterAnalytics(event: BeforeSendEvent): BeforeSendEvent | null {
   } catch { return null; }
 }
 
-export function ConsentedAnalytics() {
-  const prefs = usePrivacyPrefs();
-  if (prefs?.analytics !== true) return null;
+export function PublicPageAnalytics() {
+  usePrivacyPrefs();
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
+  if (!mounted || !analyticsAllowed()) return null;
   return <Analytics beforeSend={filterAnalytics} />;
 }
