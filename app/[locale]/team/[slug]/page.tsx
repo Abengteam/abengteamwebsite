@@ -5,11 +5,11 @@ import { ArrowRight, GraduationCap, Languages, SquareArrowOutUpRight, Mail, Scal
 import { Breadcrumb, ContactBand } from "@/components/site/blocks";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Portrait } from "@/components/site/Portrait";
-import { getArticles, getMember, getRecognitions, getTeam } from "@/lib/data";
+import { getMember, getRecognitions, getTeam } from "@/lib/data";
 import { getDictionary } from "@/lib/dictionaries";
 import { summarize } from "@/lib/format";
 import { alternatesFor, href, isLocale } from "@/lib/routes";
-import { breadcrumbSchema, personSchema, mirabelSlug, mirabelChambersUrl, mirabelResearchLinks } from "@/lib/structured-data";
+import { breadcrumbSchema, personSchema, mirabelSlug, chambersProfileFor, linkedinProfileFor } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -56,12 +56,8 @@ export default async function MemberPage({ params }: Props) {
   if (!member) notFound();
   const dict = getDictionary(locale);
   const t = dict.teamPage;
-  const isMirabel = member.slug === mirabelSlug;
-  // A growing, locale-specific list: only published articles authored by this profile.
-  const authored = isMirabel
-    ? (await getArticles(locale)).filter((a) => a.author?.slug === member.slug)
-    : [];
-
+  const chambersUrl = chambersProfileFor(member.slug);
+  const linkedinUrl = linkedinProfileFor(member);
   const list = (items: string[]) => (
     <ul className="space-y-2">
       {items.map((x) => (
@@ -112,14 +108,14 @@ export default async function MemberPage({ params }: Props) {
                   {member.email}
                 </a>
               )}
-              {member.linkedin && (
-                <a href={member.linkedin} rel="noopener noreferrer" target="_blank" className="flex items-center gap-3 text-ink transition-colors hover:text-gold-dark">
+              {linkedinUrl && (
+                <a href={linkedinUrl} rel="noopener noreferrer" target="_blank" className="flex items-center gap-3 text-ink transition-colors hover:text-gold-dark">
                   <SquareArrowOutUpRight aria-hidden className="h-5 w-5 flex-none text-gold" />
                   {t.linkedin}
                 </a>
               )}
-              {isMirabel && (
-                <a href={mirabelChambersUrl} rel="noopener noreferrer" target="_blank" className="flex items-center gap-3 text-ink transition-colors hover:text-gold-dark">
+              {chambersUrl && (
+                <a href={chambersUrl} rel="noopener noreferrer" target="_blank" className="flex items-center gap-3 text-ink transition-colors hover:text-gold-dark">
                   <SquareArrowOutUpRight aria-hidden className="h-5 w-5 flex-none text-gold" />
                   {locale === "fr" ? "Profil Chambers and Partners" : "Chambers and Partners profile"}
                 </a>
@@ -140,38 +136,6 @@ export default async function MemberPage({ params }: Props) {
               </p>
             ))}
           </div>
-
-          {isMirabel && (
-            <section className="mt-12 border-t border-rule pt-8" aria-labelledby="member-publications">
-              <h2 id="member-publications" className="heading text-[1.5rem]">
-                {locale === "fr" ? "Publications et contributions" : "Publications and contributions"}
-              </h2>
-              {authored.length > 0 && (
-                <>
-                  <h3 className="mt-5 font-semibold text-ink">{locale === "fr" ? "Articles du cabinet" : "Firm publications"}</h3>
-                  <ul className="mt-3 space-y-3">
-                    {authored.map((article) => (
-                      <li key={article.id}>
-                        <Link className="link" href={href(locale, "insights", article.slug)}>{article.title}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              <h3 className="mt-6 font-semibold text-ink">{locale === "fr" ? "Contributions externes sélectionnées" : "Selected external contributions"}</h3>
-              <ul className="mt-3 space-y-3">
-                {mirabelResearchLinks.map((item) => (
-                  <li key={item.url} className="text-[0.9375rem]">
-                    <a className="link inline-flex items-baseline gap-1.5" href={item.url} target="_blank" rel="noopener noreferrer">
-                      <span>{item.title}</span>
-                      <SquareArrowOutUpRight aria-hidden className="h-3.5 w-3.5 flex-none" />
-                    </a>
-                    <span className="block text-slate">{item[locale]}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           {details.length > 0 && (
             <dl className="mt-14 grid gap-5 sm:grid-cols-2">
