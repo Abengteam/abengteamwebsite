@@ -10,33 +10,26 @@ const personId = (slug: string) => `${siteUrl}${href("en", "team", slug)}#person
 const partnerSlug = "abeng-roland";
 export const mirabelSlug = "mirabel-toko";
 export const mirabelChambersUrl = "https://chambers.com/lawyer/mirabel-toko-global-2:26646170";
-/** Verified public contributions only; no claim of employment, certification or individual ranking. */
-export const mirabelResearchLinks = [
-  {
-    url: "https://chambers.com/content/item/6772",
-    title: "Cameroon: A General Business Law Overview",
-    en: "Chambers and Partners (2026) · Co-author",
-    fr: "Chambers and Partners (2026) · Coautrice",
-  },
-  {
-    url: "https://bpp.worldbank.org/en/contributors?code=CMR",
-    title: "Benchmarking Infrastructure Development 2025",
-    en: "World Bank Group · Cameroon contributor",
-    fr: "Groupe de la Banque mondiale · Contributrice pour le Cameroun",
-  },
-  {
-    url: "https://worldjusticeproject.org/rule-of-law-index/downloads/WJPIndex2025.pdf#page=48",
-    title: "Rule of Law Index 2025",
-    en: "World Justice Project · Cameroon contributor",
-    fr: "World Justice Project · Contributrice pour le Cameroun",
-  },
-  {
-    url: "https://documents1.worldbank.org/curated/en/121001523554026106/Benchmarking-Public-Procurement-2017-Assessing-Public-Procurement-Regulatory-Systems-in-180-Economies.pdf#page=241",
-    title: "Benchmarking Public Procurement 2017",
-    en: "World Bank Group · Cameroon contributor",
-    fr: "Groupe de la Banque mondiale · Contributrice pour le Cameroun",
-  },
-] as const;
+const chambersProfiles: Record<string, string> = {
+  [mirabelSlug]: mirabelChambersUrl,
+  [partnerSlug]: "https://chambers.com/lawyer/roland-abeng-global-2:1354022",
+  "queenta-asibong": "https://chambers.com/lawyer/queenta-asibong-global-2:25551060",
+  "jean-aime-kounga": "https://chambers.com/lawyer/jean-aime-kounga-global-2:25551062",
+};
+
+const verifiedLinkedInProfiles: Record<string, string> = {
+  "jean-aime-kounga": "https://www.linkedin.com/in/jean-aime-kounga-188b5719/",
+  "queenta-asibong": "https://www.linkedin.com/in/asibong-queenta-370024189/",
+  "jean-patrick-musima": "https://cm.linkedin.com/in/jean-patrick-musima-bille-b3b914235",
+};
+
+export function chambersProfileFor(slug: string) {
+  return chambersProfiles[slug];
+}
+
+export function linkedinProfileFor(member: Member) {
+  return member.linkedin || verifiedLinkedInProfiles[member.slug];
+}
 
 /** Rankings and awards held by the firm or a person, one line each. */
 const awardLines = (holder: "firm" | "abeng-roland", recognitions: Recognition[]) =>
@@ -108,7 +101,9 @@ export function siteSchema(locale: Locale, areas: PracticeArea[], contact: SiteC
 export function personSchema(member: Member, locale: Locale, recognitions: Recognition[]) {
   const knowsAbout = member.focusAreas;
   const isMirabel = member.slug === mirabelSlug;
-  const sameAs = [...(member.linkedin ? [member.linkedin] : []), ...(isMirabel ? [mirabelChambersUrl] : [])];
+  const linkedin = linkedinProfileFor(member);
+  const chambers = chambersProfileFor(member.slug);
+  const sameAs = [...(linkedin ? [linkedin] : []), ...(chambers ? [chambers] : [])];
   const person = {
     "@type": "Person",
     "@id": personId(member.slug),
@@ -128,7 +123,7 @@ export function personSchema(member: Member, locale: Locale, recognitions: Recog
     award: member.slug === partnerSlug ? awardLines("abeng-roland", recognitions) : undefined,
     sameAs: sameAs.length ? sameAs : undefined,
   };
-  if (isMirabel) {
+  if (isMirabel || chambers || verifiedLinkedInProfiles[member.slug]) {
     const url = `${siteUrl}${href(locale, "team", member.slug)}`;
     return {
       "@context": "https://schema.org",
