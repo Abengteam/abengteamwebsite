@@ -18,6 +18,22 @@ export async function setMessageStatus(formData: FormData) {
   redirect(`/admin/messages${status === "archived" ? "" : `#m-${id}`}`);
 }
 
+/**
+ * Staff's decision on a message, which the automatic check then follows and learns from: later messages
+ * from the same sender, or with nearly the same text, are sorted the same way (lib/spam.ts).
+ */
+export async function setMessageSpam(formData: FormData) {
+  const { supabase } = await requireStaff();
+  const id = z.string().uuid().parse(formData.get("id"));
+  const spam = formData.get("spam") === "1";
+  const { error } = await supabase.from("contact_messages").update({ spam_override: spam }).eq("id", id);
+  if (error) {
+    console.error("spam decision not saved", error.message);
+    redirect(`/admin/messages?${spam ? "" : "vue=spam&"}erreur=spam`);
+  }
+  redirect(`/admin/messages?${spam ? "" : "vue=spam&"}ok=${spam ? "spam" : "legitime"}`);
+}
+
 /** Deletes the record and its CV from the website (the copy in the mailbox is deleted there). */
 export async function deleteMessage(formData: FormData) {
   const { supabase } = await requireStaff();
@@ -28,7 +44,7 @@ export async function deleteMessage(formData: FormData) {
     if (error) redirect(`/admin/messages?erreur=cv#m-${id}`);
   }
   await supabase.from("contact_messages").delete().eq("id", id);
-  redirect("/admin/messages?ok=supprime");
+  redirect(`/admin/messages?${formData.get("vue") === "spam" ? "vue=spam&" : ""}ok=supprime`);
 }
 
 /**

@@ -3,6 +3,7 @@ import { ExternalLink, KeyRound, LogOut } from "lucide-react";
 import { Sidebar } from "@/components/admin/Sidebar";
 import { getAdminLocale, getT } from "@/lib/admin-i18n/server";
 import { requireStaff } from "@/lib/auth";
+import { unreadCount } from "@/lib/messages";
 import { signOut } from "../actions/session";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { supabase, staff, email } = await requireStaff();
   const locale = await getAdminLocale();
   const t = await getT();
-  const { count: unread } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new");
+  const unread = await unreadCount(supabase);
 
   const items = [
     { href: "/admin", label: t("Tableau de bord") },
@@ -19,7 +20,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/admin/equipe", label: t("Équipe") },
     { href: "/admin/expertises", label: t("Expertises") },
     { href: "/admin/distinctions", label: t("Distinctions") },
-    { href: "/admin/messages", label: t("Messages"), badge: unread ?? 0 },
+    { href: "/admin/messages", label: t("Messages"), badge: unread },
     { href: "/admin/categories", label: t("Catégories") },
     ...(staff.role === "admin"
       ? [

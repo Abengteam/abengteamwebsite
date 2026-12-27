@@ -5,6 +5,8 @@ import { Badge, Notice, PageHeader, articleStatus, panelClass } from "@/componen
 import { getAdminLocale, getT } from "@/lib/admin-i18n/server";
 import { requireStaff } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
+import { learnedFrom, unreadCount } from "@/lib/messages";
+import { isSpam } from "@/lib/spam";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("Tableau de bord") };
@@ -16,18 +18,20 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const t = await getT();
   const locale = await getAdminLocale();
 
-  const count = async (table: "articles" | "team_members" | "contact_messages", column: string, value: string) => {
+  const count = async (table: "articles" | "team_members", column: string, value: string) => {
     const { count } = await supabase.from(table).select("id", { count: "exact", head: true }).eq(column, value);
     return count ?? 0;
   };
-  const [published, drafts, profiles, unread, recentArticles, recentMessages] = await Promise.all([
+  const [published, drafts, profiles, unread, recentArticles, latestMessages, learned] = await Promise.all([
     count("articles", "status", "published"),
     count("articles", "status", "draft"),
     count("team_members", "status", "published"),
-    count("contact_messages", "status", "new"),
+    unreadCount(supabase),
     supabase.from("articles").select("id, title_fr, title_en, status, published_at, updated_at").order("updated_at", { ascending: false }).limit(5),
-    supabase.from("contact_messages").select("id, name, subject, created_at, status").order("created_at", { ascending: false }).limit(5),
+    supabase.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(200),
+    learnedFrom(supabase),
   ]);
+  const recentMessages = (latestMessages.data ?? []).filter((m) => !isSpam(m, learned)).slice(0, 5);
 
   const stats = [
     { label: t("Actualités publiées"), value: published, href: "/admin/actualites?statut=published", icon: Newspaper },
@@ -107,7 +111,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             </Link>
           </div>
           <ul className="divide-y divide-rule">
-            {(recentMessages.data ?? []).map((m) => (
+            {recentMessages.map((m) => (
               <li key={m.id}>
                 <Link href={`/admin/messages#m-${m.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-stone/70">
                   <span className="min-w-0">
@@ -120,7 +124,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                 </Link>
               </li>
             ))}
-            {(recentMessages.data ?? []).length === 0 && <li className="px-5 py-6 text-[0.9375rem] text-slate">{t("Aucun message reçu pour le moment.")}</li>}
+            {recentMessages.length === 0 && <li className="px-5 py-6 text-[0.9375rem] text-slate">{t("Aucun message reçu pour le moment.")}</li>}
           </ul>
         </section>
       </div>

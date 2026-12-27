@@ -59,6 +59,7 @@ type MessageRow = {
   message: string;
   name: string;
   phone: string | null;
+  spam_override: boolean | null;
   status: Enums["message_status"];
   subject: string | null;
 };
