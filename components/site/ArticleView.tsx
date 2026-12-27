@@ -8,6 +8,15 @@ import { href, type Locale } from "@/lib/routes";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { Breadcrumb } from "./blocks";
 
+/** Keep a terminal legal bibliography visually subordinate to the article. */
+function formatArticleBody(body: string): string {
+  const safe = sanitizeArticleHtml(body);
+  return safe.replace(
+    /(<h([23])>\s*(?:Principal legal references|Legal references|Références juridiques principales|Références juridiques)\s*:?\s*<\/h\2>\s*)((?:<ul>|<ol>)[\s\S]*?(?:<\/ul>|<\/ol>))(?=\s*(?:<p>(?:\s|<br\s*\/?>)*<\/p>\s*)?$)/i,
+    '<section class="article-references">$1$3</section>',
+  );
+}
+
 /** Article body shared by the public page and the dashboard preview. */
 export function ArticleView({ article, locale, dict, crumbs = true }: { article: Article; locale: Locale; dict: Dictionary; crumbs?: boolean }) {
   return (
@@ -71,7 +80,7 @@ export function ArticleView({ article, locale, dict, crumbs = true }: { article:
 
       <div className="shell grid py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-8 md:col-start-3">
-          <div className="prose-legal" dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.body) }} />
+          <div className="prose-legal" dangerouslySetInnerHTML={{ __html: formatArticleBody(article.body) }} />
           <p className="mt-12 border-t border-rule pt-6 text-[0.9375rem] text-slate" lang={locale}>
             {dict.insightsPage.notice}
           </p>
