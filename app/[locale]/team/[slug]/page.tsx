@@ -5,11 +5,11 @@ import { ArrowRight, GraduationCap, Languages, SquareArrowOutUpRight, Mail, Scal
 import { Breadcrumb, ContactBand } from "@/components/site/blocks";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Portrait } from "@/components/site/Portrait";
-import { getMember, getRecognitions, getTeam } from "@/lib/data";
+import { getArticles, getMember, getRecognitions, getTeam } from "@/lib/data";
 import { getDictionary } from "@/lib/dictionaries";
 import { summarize } from "@/lib/format";
 import { alternatesFor, href, isLocale } from "@/lib/routes";
-import { breadcrumbSchema, personSchema } from "@/lib/structured-data";
+import { breadcrumbSchema, personSchema, mirabelSlug, mirabelChambersUrl, mirabelResearchLinks } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -24,8 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const member = await getMember(slug, locale);
   if (!member) return {};
   const description = member.metaDescription || summarize(member.bio[0] ?? member.title);
+  const mirabelTitle = locale === "fr"
+    ? "Mirabel Toko | Droit des affaires et OHADA au Cameroun"
+    : "Mirabel Toko | Corporate & OHADA Business Lawyer in Cameroon";
   return {
-    title: member.slug === "terence-tamuno"
+    title: member.slug === mirabelSlug
+      ? { absolute: mirabelTitle }
+      : member.slug === "terence-tamuno"
       ? `${member.name} | ${locale === "fr" ? "Finance et logistique" : "Finance and Logistics"}`
       : member.slug === "yakong-innocentia"
         ? `${member.name} | ${locale === "fr" ? "Assistante de direction" : "Executive Assistant"}`
@@ -37,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "The Abeng Law Firm",
       locale: locale === "fr" ? "fr_CM" : "en_GB",
       url: href(locale, "team", slug),
-      title: member.name,
+      title: member.slug === mirabelSlug ? mirabelTitle : member.name,
       description,
       images: member.profilePhoto ? [{ url: member.profilePhoto, width: 1200, height: 1500, alt: member.name }] : undefined,
     },
@@ -51,6 +56,11 @@ export default async function MemberPage({ params }: Props) {
   if (!member) notFound();
   const dict = getDictionary(locale);
   const t = dict.teamPage;
+  const isMirabel = member.slug === mirabelSlug;
+  // A growing, locale-specific list: only published articles authored by this profile.
+  const authored = isMirabel
+    ? (await getArticles(locale)).filter((a) => a.author?.slug === member.slug)
+    : [];
 
   const list = (items: string[]) => (
     <ul className="space-y-2">
@@ -108,6 +118,12 @@ export default async function MemberPage({ params }: Props) {
                   {t.linkedin}
                 </a>
               )}
+              {isMirabel && (
+                <a href={mirabelChambersUrl} rel="noopener noreferrer" target="_blank" className="flex items-center gap-3 text-ink transition-colors hover:text-gold-dark">
+                  <SquareArrowOutUpRight aria-hidden className="h-5 w-5 flex-none text-gold" />
+                  {locale === "fr" ? "Profil Chambers and Partners" : "Chambers and Partners profile"}
+                </a>
+              )}
               <Link href={href(locale, "contact")} className="btn btn-gold w-full">
                 {dict.common.consult}
                 <ArrowRight aria-hidden className="h-4 w-4" />
@@ -124,6 +140,38 @@ export default async function MemberPage({ params }: Props) {
               </p>
             ))}
           </div>
+
+          {isMirabel && (
+            <section className="mt-12 border-t border-rule pt-8" aria-labelledby="member-publications">
+              <h2 id="member-publications" className="heading text-[1.5rem]">
+                {locale === "fr" ? "Publications et contributions" : "Publications and contributions"}
+              </h2>
+              {authored.length > 0 && (
+                <>
+                  <h3 className="mt-5 font-semibold text-ink">{locale === "fr" ? "Articles du cabinet" : "Firm publications"}</h3>
+                  <ul className="mt-3 space-y-3">
+                    {authored.map((article) => (
+                      <li key={article.id}>
+                        <Link className="link" href={href(locale, "insights", article.slug)}>{article.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <h3 className="mt-6 font-semibold text-ink">{locale === "fr" ? "Contributions externes sélectionnées" : "Selected external contributions"}</h3>
+              <ul className="mt-3 space-y-3">
+                {mirabelResearchLinks.map((item) => (
+                  <li key={item.url} className="text-[0.9375rem]">
+                    <a className="link inline-flex items-baseline gap-1.5" href={item.url} target="_blank" rel="noopener noreferrer">
+                      <span>{item.title}</span>
+                      <SquareArrowOutUpRight aria-hidden className="h-3.5 w-3.5 flex-none" />
+                    </a>
+                    <span className="block text-slate">{item[locale]}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {details.length > 0 && (
             <dl className="mt-14 grid gap-5 sm:grid-cols-2">
