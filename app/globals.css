@@ -266,6 +266,28 @@
   .prose-legal hr { border: 0; border-top: 1px solid var(--color-rule); margin-block: 2.5em; }
   .prose-legal img { width: 100%; height: auto; border-radius: 1rem; }
   .prose-legal strong { color: var(--color-ink); font-weight: 600; }
+
+  /* Compact terminal bibliography; keep the article and editor text unchanged. */
+  .prose-legal .article-references {
+    border-top: 1px solid var(--color-rule);
+    margin-top: 2rem;
+    padding-top: 0.85rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-slate);
+    overflow-wrap: anywhere;
+  }
+  .prose-legal .article-references h2,
+  .prose-legal .article-references h3 {
+    font-family: var(--font-sans);
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0 0 0.4rem;
+  }
+  .prose-legal .article-references li + li { margin-top: 0.15em; }
+  .prose-legal .article-references li p { margin: 0; }
 }
 
 /* Dashboard editor (Tiptap) */
