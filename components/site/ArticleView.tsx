@@ -81,7 +81,7 @@ export function ArticleView({ article, locale, dict, crumbs = true }: { article:
       <div className="shell grid py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-8 md:col-start-3">
           <div className="prose-legal" dangerouslySetInnerHTML={{ __html: formatArticleBody(article.body) }} />
-          <p className="mt-12 border-t border-rule pt-6 text-[0.9375rem] text-slate" lang={locale}>
+          <p className="mt-12 border-t border-rule pt-6 text-[0.9375rem] text-slate italic leading-relaxed" lang={locale}>
             {dict.insightsPage.notice}
           </p>
           {crumbs && (
