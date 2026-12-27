@@ -82,5 +82,5 @@ async function guardAdmin(request: NextRequest) {
 // Files served as they are, without the locale redirect (google*.html: Search Console verification;
 // llms.txt: site guide for AI assistants).
 export const config = {
-  matcher: ["/((?!_next/|api/|images/|icon.png|apple-icon.png|favicon.ico|robots.txt|sitemap.xml|llms.txt|opengraph-image|google[a-z0-9]+\\.html).*)"],
+  matcher: ["/((?!_next/|_vercel/|api/|images/|icon.png|apple-icon.png|favicon.ico|robots.txt|sitemap.xml|llms.txt|opengraph-image|google[a-z0-9]+\\.html).*)"],
 };
