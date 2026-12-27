@@ -18,6 +18,19 @@ export async function setMessageStatus(formData: FormData) {
   redirect(`/admin/messages${status === "archived" ? "" : `#m-${id}`}`);
 }
 
+/** Only an explicit staff action moves a message to or from Spam. No sender is automatically blocked. */
+export async function setMessageSpam(formData: FormData) {
+  const { supabase } = await requireStaff();
+  const id = z.string().uuid().parse(formData.get("id"));
+  const move = z.enum(["spam", "restore"]).parse(formData.get("move"));
+  const spam = move === "spam";
+  let query = supabase.from("contact_messages").update({ status: spam ? "spam" : "new" }).eq("id", id);
+  query = spam ? query.in("status", ["new", "read"]) : query.eq("status", "spam");
+  const { data, error } = await query.select("id").maybeSingle();
+  if (error || !data) redirect(`/admin/messages?${spam ? "" : "vue=spam&"}erreur=spam#m-${id}`);
+  redirect(spam ? "/admin/messages?ok=spam" : `/admin/messages?ok=restored#m-${id}`);
+}
+
 /** Deletes the record and its CV from the website (the copy in the mailbox is deleted there). */
 export async function deleteMessage(formData: FormData) {
   const { supabase } = await requireStaff();
