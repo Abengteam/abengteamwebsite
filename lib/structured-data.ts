@@ -8,6 +8,35 @@ const firmId = `${siteUrl}/#firm`;
 const websiteId = `${siteUrl}/#website`;
 const personId = (slug: string) => `${siteUrl}${href("en", "team", slug)}#person`;
 const partnerSlug = "abeng-roland";
+export const mirabelSlug = "mirabel-toko";
+export const mirabelChambersUrl = "https://chambers.com/lawyer/mirabel-toko-global-2:26646170";
+/** Verified public contributions only; no claim of employment, certification or individual ranking. */
+export const mirabelResearchLinks = [
+  {
+    url: "https://chambers.com/content/item/6772",
+    title: "Cameroon: A General Business Law Overview",
+    en: "Chambers and Partners (2026) · Co-author",
+    fr: "Chambers and Partners (2026) · Coautrice",
+  },
+  {
+    url: "https://bpp.worldbank.org/en/contributors?code=CMR",
+    title: "Benchmarking Infrastructure Development 2025",
+    en: "World Bank Group · Cameroon contributor",
+    fr: "Groupe de la Banque mondiale · Contributrice pour le Cameroun",
+  },
+  {
+    url: "https://worldjusticeproject.org/rule-of-law-index/downloads/WJPIndex2025.pdf#page=48",
+    title: "Rule of Law Index 2025",
+    en: "World Justice Project · Cameroon contributor",
+    fr: "World Justice Project · Contributrice pour le Cameroun",
+  },
+  {
+    url: "https://documents1.worldbank.org/curated/en/121001523554026106/Benchmarking-Public-Procurement-2017-Assessing-Public-Procurement-Regulatory-Systems-in-180-Economies.pdf#page=241",
+    title: "Benchmarking Public Procurement 2017",
+    en: "World Bank Group · Cameroon contributor",
+    fr: "Groupe de la Banque mondiale · Contributrice pour le Cameroun",
+  },
+] as const;
 
 /** Rankings and awards held by the firm or a person, one line each. */
 const awardLines = (holder: "firm" | "abeng-roland", recognitions: Recognition[]) =>
@@ -78,11 +107,13 @@ export function siteSchema(locale: Locale, areas: PracticeArea[], contact: SiteC
 
 export function personSchema(member: Member, locale: Locale, recognitions: Recognition[]) {
   const knowsAbout = member.focusAreas;
-  return {
-    "@context": "https://schema.org",
+  const isMirabel = member.slug === mirabelSlug;
+  const sameAs = [...(member.linkedin ? [member.linkedin] : []), ...(isMirabel ? [mirabelChambersUrl] : [])];
+  const person = {
     "@type": "Person",
     "@id": personId(member.slug),
     name: member.name,
+    alternateName: isMirabel ? "Mungu épse Toko Mirabel Ntui" : undefined,
     jobTitle: member.title,
     description: member.bio[0] || undefined,
     url: `${siteUrl}${href(locale, "team", member.slug)}`,
@@ -95,8 +126,20 @@ export function personSchema(member: Member, locale: Locale, recognitions: Recog
       ? member.qualifications.map((q) => ({ "@type": "EducationalOccupationalCredential", name: q }))
       : undefined,
     award: member.slug === partnerSlug ? awardLines("abeng-roland", recognitions) : undefined,
-    sameAs: member.linkedin ? [member.linkedin] : undefined,
+    sameAs: sameAs.length ? sameAs : undefined,
   };
+  if (isMirabel) {
+    const url = `${siteUrl}${href(locale, "team", member.slug)}`;
+    return {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "@id": `${url}#profile`,
+      url,
+      inLanguage: locale,
+      mainEntity: person,
+    };
+  }
+  return { "@context": "https://schema.org", ...person };
 }
 
 /** Team page: the people, in display order, each linked to their profile. */
