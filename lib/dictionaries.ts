@@ -233,7 +233,7 @@ const en = {
     previous: "Newer",
     next: "Older",
     related: "More from the firm",
-    notice: "Our publications provide general information and do not replace advice on a specific matter. Please contact the Firm if you require assistance.",
+    notice: "Our publications are provided for general information only and do not constitute legal advice. They reflect the law as at the date of publication and may not take account of subsequent developments. No lawyer-client relationship is established by accessing or relying on this material. For legal advice tailored to your particular circumstances, you may contact the Firm.",
     backToAll: "All publications and news",
   },
   contactPage: {
@@ -507,7 +507,7 @@ const fr: Dictionary = {
     previous: "Plus récents",
     next: "Plus anciens",
     related: "À lire également",
-    notice: "Nos publications fournissent des informations générales et ne remplacent pas un conseil adapté à une situation particulière. Contactez le cabinet si vous souhaitez être accompagné.",
+    notice: "Nos publications sont fournies à titre d’information générale et ne constituent pas un avis juridique. Elles reflètent l’état du droit à la date de publication et peuvent ne pas tenir compte des évolutions ultérieures. La consultation ou l’utilisation de ces informations ne crée aucune relation avocat-client. Pour obtenir un conseil juridique adapté à votre situation particulière, vous pouvez contacter le Cabinet.",
     backToAll: "Toutes les publications et actualités",
   },
   contactPage: {
