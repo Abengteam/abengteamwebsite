@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { articlePracticeSlugs } from "./article-practice";
+import { articlePracticeSlugs, storedPracticeIds, stripPracticeSelection } from "./article-practice";
 import { mediaUrl, publicClient } from "./supabase/public";
 import type { ArticleRecord, CategoryRecord, PracticeAreaRecord, TeamGroup, TeamMemberRecord } from "./database.types";
 import { defaultContact, type SiteContact } from "./dictionaries";
@@ -223,6 +223,7 @@ export type Article = {
   category: Category | null;
   /** Practice-area links in either published language, for the Insights filters. */
   practiceSlugs: string[];
+  practiceIds: string[] | null;
   author: { slug: string; name: string; title: string } | null;
 };
 
@@ -248,13 +249,14 @@ function toArticle(row: ArticleRow, locale: Locale): Article {
     title: pick("title"),
     seoTitle: ((row[`seo_title_${lang}` as keyof ArticleRecord] as string | null | undefined) ?? "").trim(),
     excerpt: pick("excerpt"),
-    body: pick("body"),
+    body: stripPracticeSelection(pick("body")),
     cover: mediaUrl(row.cover_path),
     coverAlt: pick("cover_alt"),
     publishedAt: row.published_at ?? row.created_at,
     updatedAt: row.updated_at,
     category: row.category ? toCategory(row.category, locale) : null,
     practiceSlugs: articlePracticeSlugs(row.body_en, row.body_fr),
+    practiceIds: storedPracticeIds(row.body_en, row.body_fr),
     author: row.author
       ? { slug: row.author.slug, name: row.author.full_name, title: locale === "en" ? row.author.title_en : row.author.title_fr }
       : null,
