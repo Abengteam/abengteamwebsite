@@ -31,7 +31,7 @@ export default async function EditArticlePage({
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: article } = await supabase.from("articles").select("*").eq("id", id).maybeSingle();
   if (!article) notFound();
-  const { categories, authors } = await articleOptions(supabase, await getAdminLocale());
+  const { categories, authors, practices } = await articleOptions(supabase, await getAdminLocale());
   const t = await getT();
 
   return (
@@ -51,7 +51,7 @@ export default async function EditArticlePage({
         }
       />
       {erreur === "suppression" && <Notice tone="error">{t("La suppression a échoué. Réessayez.")}</Notice>}
-      <ArticleForm values={article} categories={categories} authors={authors} flash={ok && flashes[ok] ? t(flashes[ok]) : undefined} />
+      <ArticleForm values={article} categories={categories} authors={authors} practices={practices} flash={ok && flashes[ok] ? t(flashes[ok]) : undefined} />
     </>
   );
 }

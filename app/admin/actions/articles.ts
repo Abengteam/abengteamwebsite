@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireStaff, type ActionResult } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { refreshPublic } from "@/lib/revalidate";
+import { savePracticeSelection, stripLegacyPracticeBlocks } from "@/lib/article-practice";
 import { plainText, sanitizeArticleHtml } from "@/lib/sanitize";
 
 const optional = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
@@ -59,8 +60,17 @@ async function saveArticleCore(_: ArticleActionResult, formData: FormData): Prom
     return { ok: false, message: "Certains champs ne sont pas valides. Vérifiez le formulaire." };
   }
   const d = parsed.data;
-  const body_fr = cleanBody(d.body_fr);
-  const body_en = cleanBody(d.body_en);
+  // Validate against the same published catalog as the website, never trust client IDs.
+  if (formData.get("practice_selection_present") !== "1") return { ok: false, message: "Rechargez le formulaire avant d’enregistrer les domaines d’intervention." };
+  const { data: practices, error: practiceError } = await supabase.from("practice_areas").select("id, slug, slug_fr").eq("published", true);
+  if (practiceError || !practices) return { ok: false, message: "Impossible de vérifier les domaines d’intervention. Réessayez." };
+  const validIds = new Set(practices.map(area => area.id));
+  const selection = [...new Set(formData.getAll("practice_ids"))];
+  if (selection.some(id => typeof id !== "string" || !validIds.has(id))) return { ok: false, message: "Rechargez le formulaire avant d’enregistrer les domaines d’intervention." };
+  const practiceIds = selection as string[];
+  const knownSlugs = practices.flatMap(area => [area.slug, area.slug_fr]);
+  const body_fr = cleanBody(stripLegacyPracticeBlocks(d.body_fr ?? "", knownSlugs));
+  const body_en = cleanBody(stripLegacyPracticeBlocks(d.body_en ?? "", knownSlugs));
 
   const fieldErrors: Record<string, string> = {};
   if (!d.title_fr && !d.title_en) fieldErrors.title_fr = "Indiquez un titre, en français ou en anglais.";
@@ -104,8 +114,8 @@ async function saveArticleCore(_: ArticleActionResult, formData: FormData): Prom
     seo_title_en: d.seo_title_en,
     excerpt_fr: d.excerpt_fr,
     excerpt_en: d.excerpt_en,
-    body_fr,
-    body_en,
+    body_fr: savePracticeSelection(body_fr, practiceIds),
+    body_en: savePracticeSelection(body_en, practiceIds),
   } as const;
 
   let id = d.id;
