@@ -267,6 +267,42 @@
   .prose-legal img { width: 100%; height: auto; border-radius: 1rem; }
   .prose-legal strong { color: var(--color-ink); font-weight: 600; }
 
+  /* Related practice areas remain real, crawlable links, styled as buttons. */
+  .prose-legal .article-practice-link {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 2.75rem;
+    margin-block: 0.2rem;
+    border: 1px solid var(--color-gold-dark);
+    border-radius: 999px;
+    background: var(--color-paper);
+    padding: 0.55rem 1rem;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .prose-legal .article-practice-link:hover {
+    background: var(--color-gold-light);
+    border-color: var(--color-gold-dark);
+  }
+  .prose-legal .article-practice-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding-left: 0;
+    margin-top: 0.65rem;
+  }
+  .prose-legal .article-practice-links li + li { margin-top: 0; }
+  .prose-legal .article-practice-links li { max-width: 100%; }
+  .prose-legal .article-practice-links li p { margin: 0; }
+
   /* Compact terminal bibliography; keep the article and editor text unchanged. */
   .prose-legal .article-references {
     border-top: 1px solid var(--color-rule);
