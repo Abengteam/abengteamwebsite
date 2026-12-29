@@ -12,13 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NewArticlePage() {
   const { supabase } = await requireStaff();
   const t = await getT();
-  const { categories, authors } = await articleOptions(supabase, await getAdminLocale());
+  const { categories, authors, practices } = await articleOptions(supabase, await getAdminLocale());
   return (
     <>
       <PageHeader title={t("Nouvelle actualité")} back={{ href: "/admin/actualites", label: t("Actualités") }} />
       <ArticleForm
         categories={categories}
-        authors={authors}
+        authors={authors} practices={practices}
         values={{
           id: null,
           slug: "",
