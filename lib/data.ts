@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { articlePracticeSlugs } from "./article-practice";
 import { mediaUrl, publicClient } from "./supabase/public";
 import type { ArticleRecord, CategoryRecord, PracticeAreaRecord, TeamGroup, TeamMemberRecord } from "./database.types";
 import { defaultContact, type SiteContact } from "./dictionaries";
@@ -220,6 +221,8 @@ export type Article = {
   publishedAt: string;
   updatedAt: string;
   category: Category | null;
+  /** Practice-area links in either published language, for the Insights filters. */
+  practiceSlugs: string[];
   author: { slug: string; name: string; title: string } | null;
 };
 
@@ -251,6 +254,7 @@ function toArticle(row: ArticleRow, locale: Locale): Article {
     publishedAt: row.published_at ?? row.created_at,
     updatedAt: row.updated_at,
     category: row.category ? toCategory(row.category, locale) : null,
+    practiceSlugs: articlePracticeSlugs(row.body_en, row.body_fr),
     author: row.author
       ? { slug: row.author.slug, name: row.author.full_name, title: locale === "en" ? row.author.title_en : row.author.title_fr }
       : null,
