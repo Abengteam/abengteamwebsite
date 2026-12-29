@@ -5,16 +5,17 @@ import type { Article } from "@/lib/data";
 import type { Dictionary } from "@/lib/dictionaries";
 import { formatDate } from "@/lib/format";
 import { href, type Locale } from "@/lib/routes";
+import { decoratePracticeLinks } from "@/lib/article-practice";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { Breadcrumb } from "./blocks";
 
 /** Keep a terminal legal bibliography visually subordinate to the article. */
 function formatArticleBody(body: string): string {
   const safe = sanitizeArticleHtml(body);
-  return safe.replace(
+  return decoratePracticeLinks(safe.replace(
     /(<h([23])>\s*(?:Principal legal references|Legal references|Références juridiques principales|Références juridiques)\s*:?\s*<\/h\2>\s*)((?:<ul>|<ol>)[\s\S]*?(?:<\/ul>|<\/ol>))(?=\s*(?:<p>(?:\s|<br\s*\/?>)*<\/p>\s*)?$)/i,
     '<section class="article-references">$1$3</section>',
-  );
+  ));
 }
 
 /** Article body shared by the public page and the dashboard preview. */
