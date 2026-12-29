@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveArticle, type ArticleActionResult } from "@/app/admin/actions/articles";
+import { articleMatchesPractice, articlePracticeSlugs, storedPracticeIds, stripLegacyPracticeBlocks, stripPracticeSelection, type PracticeChoice } from "@/lib/article-practice";
 import { slugify } from "@/lib/format";
 import { ActionButton, Flash, useKeepValuesSubmit, useUnsavedChanges } from "./client";
 import { useT } from "./i18n";
@@ -46,17 +47,24 @@ export function ArticleForm({
   values,
   categories,
   authors,
+  practices,
   flash,
 }: {
   values: ArticleFormValues;
   categories: Option[];
   authors: Option[];
+  practices: PracticeChoice[];
   flash?: string;
 }) {
   const t = useT();
   const [state, action, pending] = useActionState<ArticleActionResult, FormData>(saveArticle, { ok: true, message: flash });
   const { onSubmit, intent } = useKeepValuesSubmit(action);
   const busy = (v: string) => pending && intent === v;
+  const [selectedPractices, setSelectedPractices] = useState(() => practices.filter(area => articleMatchesPractice({
+    practiceIds: storedPracticeIds(values.body_en, values.body_fr),
+    practiceSlugs: articlePracticeSlugs(values.body_en, values.body_fr),
+  }, area)).map(area => area.id));
+  const knownSlugs = practices.flatMap(area => [area.slugs.en, area.slugs.fr]);
   const [lang, setLang] = useState<Lang>("fr");
   const [dirty, setDirty] = useState(false);
   const [titles, setTitles] = useState({ fr: values.title_fr ?? "", en: values.title_en ?? "" });
@@ -81,6 +89,7 @@ export function ArticleForm({
 
   return (
     <form onSubmit={onSubmit} onChange={markDirty} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <input type="hidden" name="practice_selection_present" value="1" />
       <input type="hidden" name="id" value={values.id ?? ""} />
       <input type="hidden" name="published_at" value={dateLocal ? new Date(dateLocal).toISOString() : ""} />
 
@@ -141,7 +150,7 @@ export function ArticleForm({
               </p>
               <RichTextEditor
                 name={`body_${l}`}
-                initialHtml={values[`body_${l}`] ?? ""}
+                initialHtml={stripLegacyPracticeBlocks(stripPracticeSelection(values[`body_${l}`]), knownSlugs)}
                 label={t("Texte de l'actualité, version {lang}", { lang: langNames[l] })}
                 placeholder={t("Rédigez le contenu de l'actualité…")}
                 invalid={Boolean(errors[`body_${l}`])}
@@ -242,6 +251,27 @@ export function ArticleForm({
             </span>
           </label>
         </div>
+
+        <fieldset className={`${panelClass} space-y-3 p-5`}>
+          <legend className="px-1 text-[0.9375rem] font-medium">{t("Domaines d’intervention associés")}</legend>
+          <p className={hintClass}>{t("Sélectionnez les domaines pertinents. Les boutons et les filtres sont générés automatiquement dans les deux langues.")}</p>
+          <p className="text-sm font-medium">{t("{count} sélectionné(s) sur {total}", { count: selectedPractices.length, total: practices.length })}</p>
+          <div className="max-h-96 space-y-3 overflow-y-auto pr-2">
+            {practices.map(area => (
+              <label key={area.id} className="flex items-start gap-2 text-sm leading-snug">
+                <input type="checkbox" name="practice_ids" value={area.id}
+                  checked={selectedPractices.includes(area.id)}
+                  onChange={e => {
+                    setSelectedPractices(ids => e.target.checked ? [...ids, area.id] : ids.filter(id => id !== area.id));
+                    markDirty();
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-gold-dark"
+                />
+                <span><span className="block font-medium" lang={lang}>{area.titles[lang]}</span><span className="block text-xs text-ink-soft" lang={lang === "fr" ? "en" : "fr"}>{area.titles[lang === "fr" ? "en" : "fr"]}</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <div className={`${panelClass} p-5`}>
           <ImageField
