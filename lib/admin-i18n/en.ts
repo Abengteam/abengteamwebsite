@@ -1,5 +1,10 @@
 /** English for the dashboard, keyed by the French source text. */
 export const en: Record<string, string> = {
+  "Domaines d’intervention associés": "Related practice areas",
+  "Sélectionnez les domaines pertinents. Les boutons et les filtres sont générés automatiquement dans les deux langues.": "Select the relevant practice areas. Buttons and filters are generated automatically in both languages.",
+  "{count} sélectionné(s) sur {total}": "{count} of {total} selected",
+  "Rechargez le formulaire avant d’enregistrer les domaines d’intervention.": "Reload the form before saving the practice areas.",
+  "Impossible de vérifier les domaines d’intervention. Réessayez.": "Could not verify the practice areas. Please try again.",
   // Shell, navigation, account
   "Administration": "Administration",
   "Administration Abeng Law": "Abeng Law administration",
