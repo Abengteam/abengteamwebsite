@@ -1,25 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, UserRound } from "lucide-react";
-import type { Article } from "@/lib/data";
+import { getPracticeAreas, type Article } from "@/lib/data";
 import type { Dictionary } from "@/lib/dictionaries";
 import { formatDate } from "@/lib/format";
 import { href, type Locale } from "@/lib/routes";
-import { decoratePracticeLinks } from "@/lib/article-practice";
+import { articleMatchesPractice, stripLegacyPracticeBlocks } from "@/lib/article-practice";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { Breadcrumb } from "./blocks";
 
 /** Keep a terminal legal bibliography visually subordinate to the article. */
-function formatArticleBody(body: string): string {
-  const safe = sanitizeArticleHtml(body);
-  return decoratePracticeLinks(safe.replace(
+function formatArticleBody(body: string, slugs: string[]): string {
+  const safe = stripLegacyPracticeBlocks(sanitizeArticleHtml(body), slugs);
+  return safe.replace(
     /(<h([23])>\s*(?:Principal legal references|Legal references|Références juridiques principales|Références juridiques)\s*:?\s*<\/h\2>\s*)((?:<ul>|<ol>)[\s\S]*?(?:<\/ul>|<\/ol>))(?=\s*(?:<p>(?:\s|<br\s*\/?>)*<\/p>\s*)?$)/i,
     '<section class="article-references">$1$3</section>',
-  ));
+  );
 }
 
 /** Article body shared by the public page and the dashboard preview. */
-export function ArticleView({ article, locale, dict, crumbs = true }: { article: Article; locale: Locale; dict: Dictionary; crumbs?: boolean }) {
+export async function ArticleView({ article, locale, dict, crumbs = true }: { article: Article; locale: Locale; dict: Dictionary; crumbs?: boolean }) {
+  const areas = await getPracticeAreas(locale);
+  const related = areas.filter(area => articleMatchesPractice(article, area));
+  const slugs = areas.flatMap(area => [area.slugs.en, area.slugs.fr]);
   return (
     <article lang={article.lang}>
       <header className="bg-charcoal text-white">
@@ -81,7 +84,21 @@ export function ArticleView({ article, locale, dict, crumbs = true }: { article:
 
       <div className="shell grid py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-8 md:col-start-3">
-          <div className="prose-legal" dangerouslySetInnerHTML={{ __html: formatArticleBody(article.body) }} />
+          <div className="prose-legal" dangerouslySetInnerHTML={{ __html: formatArticleBody(article.body, slugs) }} />
+          {related.length > 0 && (
+            <section className="mt-10 border-t border-rule pt-6" lang={locale} aria-labelledby="related-practice-heading">
+              <h2 id="related-practice-heading" className="mb-3 font-display text-[0.9375rem] font-semibold text-ink">{dict.insightsPage.relatedPracticeLabel}</h2>
+              <ul className="flex flex-wrap gap-2">
+                {related.map(area => (
+                  <li key={area.id} className="max-w-full">
+                    <Link href={href(locale, "practice", area.slug)} className="inline-flex min-h-11 max-w-full items-center rounded-full border border-gold-dark bg-white px-5 py-2.5 font-display text-[0.875rem] font-medium text-ink transition-colors hover:bg-gold-light">
+                      {area.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <p className="mt-12 border-t border-rule pt-6 text-[0.9375rem] text-slate italic leading-relaxed" lang={locale}>
             {dict.insightsPage.notice}
           </p>
