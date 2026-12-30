@@ -360,3 +360,24 @@
   .card-hover:hover { transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* Approved compact typography for the bilingual public site. Keep dashboard untouched. */
+main#main h1.display {font-size:clamp(1.875rem,1.35rem + 1.7vw,3rem) !important;line-height:1.13!important;letter-spacing:-.022em}
+main#main article > header h1.display {font-size:clamp(1.75rem,1.25rem + 1.6vw,2.625rem)!important;line-height:1.15!important}
+main#main h2.heading[class*="clamp"],main#main h3.heading[class*="clamp"] {font-size:clamp(1.625rem,1.2rem + 1.2vw,2.25rem)!important;line-height:1.2!important}
+main#main .hero-line {font-size:clamp(1.625rem,5.1cqw,4rem)!important}
+main#main .hero-fade {font-size:clamp(.9375rem,1.25cqw,1.25rem)!important}
+main#main article > header > .shell {padding-top:2rem!important}
+main#main article > header h1 {margin-top:1.15rem!important}
+main#main article > header h1 + p {margin-top:1rem!important}
+main#main article > header .shell > div.mt-8 {margin-top:1.25rem!important}
+main#main .prose-legal {font-size:1.0625rem;line-height:1.7}
+main#main .prose-legal > * + * {margin-top:0.95em}
+main#main section[class*="py-24"],main#main section[class*="py-32"] {padding-block:3.25rem!important}
+main#main section[class*="pt-14"] {padding-top:3rem!important}
+main#main section[class*="pb-24"] {padding-bottom:4rem!important}
+@media(min-width:768px){main#main article > header > .shell {padding-top:2.5rem!important}main#main section[class*="py-24"],main#main section[class*="py-32"] {padding-block:4.5rem!important}}
+/* Preserve the hierarchy on pages with smaller form and subsection headings. */
+main#main h2.heading[class*=",2rem)"] { font-size: clamp(1.5rem, 1.2rem + .75vw, 1.875rem) !important; }
+main#main h2.heading[class*=",2.25rem)"] { font-size: clamp(1.625rem, 1.25rem + 1vw, 2rem) !important; }
+main#main h2.display[class*="clamp"] { font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem) !important; line-height: 1.2 !important; }
