@@ -486,3 +486,32 @@ main#main #recognition ul.grid > li > button[class*="aspect-"] > img[alt="Debitu
   main#main #recognition ul.grid > li { max-width: none; }
   main#main #recognition ul.grid > li > div { padding: .75rem; overflow-wrap: anywhere; }
 }
+
+/* Align awards and network marks by a compact, shared media area.
+   Preserve native proportions, white card ground, and the approved rankings. */
+main#main #recognition section[aria-labelledby="rk-award"],
+main#main #rpanel-award { --recognition-media-height: clamp(8.5rem, 22vw, 13.5rem); }
+main#main #recognition section[aria-labelledby="rk-membership"],
+main#main #rpanel-membership { --recognition-media-height: clamp(7rem, 18vw, 12rem); }
+main#main #recognition section:is([aria-labelledby="rk-award"], [aria-labelledby="rk-membership"]) ul.grid > li > :is(button,span)[class*="aspect-"],
+main#main :is(#rpanel-award,#rpanel-membership) > ul > li > :is(button,div)[class*="aspect-"] {
+  display: flex; align-items: center; justify-content: center;
+  flex: none; width: 100%; height: var(--recognition-media-height);
+  aspect-ratio: auto; padding: .5rem; background: var(--color-paper);
+}
+main#main #recognition section:is([aria-labelledby="rk-award"], [aria-labelledby="rk-membership"]) ul.grid > li > button[class*="aspect-"] > img,
+main#main :is(#rpanel-award,#rpanel-membership) > ul > li > button[class*="aspect-"] > img {
+  position: static !important; width: 100% !important; height: 100% !important;
+  max-width: 100%; max-height: 100%; padding: 0; object-fit: contain; object-position: center;
+}
+/* Do not stretch a low-resolution horizontal logo to fill a tall image slot. */
+main#main #recognition section[aria-labelledby="rk-membership"] ul.grid > li > button[class*="aspect-"] > img[alt="Debitura"],
+main#main #rpanel-membership > ul > li > button[class*="aspect-"] > img[alt="Debitura"] {
+  width: auto !important; height: auto !important; max-width: 90%; max-height: 100%;
+}
+
+/* Give the horizontal logo comparable visual weight without distorting its ratio. */
+main#main #recognition section[aria-labelledby="rk-membership"] ul.grid > li > button[class*="aspect-"] > img[alt="Debitura"],
+main#main #rpanel-membership > ul > li > button[class*="aspect-"] > img[alt="Debitura"] {
+  width: min(78%, 9.5rem) !important; height: auto !important;
+}
