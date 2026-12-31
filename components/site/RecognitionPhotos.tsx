@@ -233,6 +233,30 @@ function DetailText({ text }: { text: string }) {
   );
 }
 
+/** Compact card preview; full description and live links remain available in a modal. */
+function RecognitionDetail({ name, text, labels }: { name: string; text: string; labels: Labels }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const readMore = labels.close === "Fermer" ? "Lire la suite" : "Read more";
+  const preview = text.replace(/\[([^\]\r\n]+)\]\(https?:\/\/[^\s)]+\)/g, "$1");
+  return (
+    <>
+      <p className="mt-2 line-clamp-4 break-words text-[0.8125rem] leading-relaxed text-ink-soft sm:text-[0.875rem]">{preview}</p>
+      <button type="button" aria-label={readMore + ": " + name} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} className="mt-3 self-start text-[0.8125rem] font-semibold text-gold-dark underline underline-offset-4 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+        {readMore} <span aria-hidden>→</span>
+      </button>
+      <dialog ref={dialog} aria-label={name} onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }} className="m-auto max-h-[85dvh] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-xl bg-white p-0 text-ink shadow-xl backdrop:bg-black/60">
+        <div className="p-5 sm:p-7">
+          <div className="flex items-start justify-between gap-4 border-b border-rule pb-3">
+            <h3 className="font-display text-lg font-semibold">{name}</h3>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label={labels.close} className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-stone hover:bg-stone-deep"><X aria-hidden className="h-5 w-5" /></button>
+          </div>
+          <p className="mt-4 whitespace-pre-line break-words text-sm leading-relaxed text-ink-soft"><DetailText text={text} /></p>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 /**
  * Recognition by kind (firm page): one section per kind (rankings, awards,
  * memberships, contributions), each with its own grid of cards, one per item:
@@ -273,11 +297,7 @@ export function RecognitionList({ groups, labels }: { groups: { kind: Recognitio
                     <div className="flex-1 p-4 sm:p-5">
                       <p className="font-display text-[0.9375rem] font-semibold leading-snug text-ink">{r.name}</p>
                       {r.subtitle && <p className="mt-0.5 text-[0.8125rem] text-slate">{r.subtitle}</p>}
-                      {r.detail && (
-                        <p className="mt-2 whitespace-pre-line text-[0.8125rem] leading-relaxed text-ink-soft sm:text-[0.875rem]">
-                          <DetailText text={r.detail} />
-                        </p>
-                      )}
+                      {r.detail && <RecognitionDetail name={r.name} text={r.detail} labels={labels} />}
                     </div>
                   </li>
                   );
