@@ -59,7 +59,7 @@ export default async function PracticeAreasPage({ params }: Props) {
 
       <section className="bg-charcoal py-20 text-white md:py-24">
         <div className="shell">
-          <SectionHeading eyebrow={dict.home.sectorsLabel} title={t.sectorsTitle} dark />
+          <SectionHeading title={t.sectorsTitle} dark />
           <ul className="mt-10 grid grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
             {t.sectors.map((s, i) => (
               <li key={s} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5">

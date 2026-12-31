@@ -180,9 +180,7 @@ export default async function HomePage({ params }: Props) {
       {/* Recognition, one tab per kind; the firm page has the detail. */}
       <section className="border-t border-rule py-16 md:py-20">
         <div className="shell">
-          <p className="text-center">
-            <span className="eyebrow">{t.recognitionEyebrow}</span>
-          </p>
+          <SectionHeading title={dict.firmPage.recognitionTitle} align="center" />
           <div className="mt-10">
             <RecognitionTabs
               labels={dict.common.gallery}
@@ -202,7 +200,7 @@ export default async function HomePage({ params }: Props) {
       <section className="bg-stone py-24 md:py-32">
         <div className="shell">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow={t.newsEyebrow} title={t.insightsTitle} />
+            <SectionHeading title={t.insightsTitle} />
             <Link href={href(locale, "insights")} className="btn btn-quiet">
               {dict.common.allInsights}
               <ArrowRight aria-hidden className="h-4 w-4" />

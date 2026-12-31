@@ -81,7 +81,6 @@ export default async function MemberPage({ params }: Props) {
         <div className="shell grid gap-8 pb-16 pt-12 md:grid-cols-12 md:pb-36 md:pt-16">
           <div className="md:col-span-7 md:col-start-6">
             <Breadcrumb items={[{ label: dict.nav.homeLabel, href: href(locale) }, { label: dict.common.backToTeam, href: href(locale, "team") }, { label: member.name }]} />
-            <p className="eyebrow mt-8">{dict.home.teamEyebrow}</p>
             <h1 className="display mt-5 text-[clamp(2.5rem,1.8rem+3vw,4.25rem)]">{member.name}</h1>
             <p className="mt-3 text-[1.125rem] font-medium text-gold">{member.title}</p>
           </div>

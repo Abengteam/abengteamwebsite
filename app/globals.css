@@ -381,3 +381,108 @@ main#main section[class*="pb-24"] {padding-bottom:4rem!important}
 main#main h2.heading[class*=",2rem)"] { font-size: clamp(1.5rem, 1.2rem + .75vw, 1.875rem) !important; }
 main#main h2.heading[class*=",2.25rem)"] { font-size: clamp(1.625rem, 1.25rem + 1vw, 2rem) !important; }
 main#main h2.display[class*="clamp"] { font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem) !important; line-height: 1.2 !important; }
+
+/* Public layout rhythm: preserve the approved type scale, reading measures and dashboard. */
+body:has(main#main) .shell:not([class*="max-w-"]) {
+  max-width: 90rem;
+}
+main#main > section[class*="py-"] {
+  padding-block: 2.25rem !important;
+}
+main#main > section:first-child > .shell[class*="py-16"] {
+  padding-block: 2.25rem;
+}
+main#main > section:first-child > .shell[class*="py-16"] > .eyebrow { margin-top: 1rem; }
+main#main > section:first-child > .shell[class*="py-16"] > h1 { margin-top: 1rem; }
+main#main > section:first-child > .shell[class*="py-16"] > h1 + p { margin-top: 1rem; }
+main#main > section > .shell > ul:is([class*="mt-14"],[class*="mt-12"],[class*="mt-10"]) { margin-top: 1.75rem; }
+main#main > section > .shell > [class*="mt-12"] { margin-top: 2rem; }
+main#main > section > .shell > [class*="gap-14"] { gap: 2rem; }
+main#main > section > .shell.grid[class*="gap-14"] { gap: 2rem; }
+main#main > section:has(.hero-photo) > .shell.relative { padding-block: 1.25rem 2.5rem; }
+main#main > section[class*="pt-14"][class*="bg-studio"] { padding-block: 2rem 2.75rem !important; }
+main#main > section[class*="pt-14"][class*="bg-studio"] .flex[class*="mt-10"] { margin-top: 1.5rem; }
+main#main > section:has(> .shell > .bg-charcoal > .relative.grid) { padding-block: 1.75rem !important; }
+main#main > section > .shell > .bg-charcoal:has(> .relative.grid) { padding-block: 1.75rem; border-radius: 1.25rem; }
+main#main > section > .shell > .bg-charcoal:has(> .relative.grid) > .relative.grid { gap: 1.25rem; }
+main#main > section > .shell > .bg-charcoal:has(> .relative.grid) h2 { margin-top: .75rem; }
+main#main > section > .shell > .bg-charcoal:has(> .relative.grid) h2 + p { margin-top: .75rem; }
+body:has(main#main) footer > .shell { padding-block: 2rem; gap: 1.75rem; }
+body:has(main#main) footer > .shell > div > p { margin-top: 1rem; }
+body:has(main#main) footer > .shell > div > a.btn { margin-top: 1rem; }
+body:has(main#main) footer h2 + ul { margin-top: .875rem; }
+body:has(main#main) footer nav ul > li { margin: 0 !important; }
+body:has(main#main) footer nav ul > li { padding-block: .2rem; }
+body:has(main#main) footer > div.border-t > .shell { padding-block: .875rem; }
+main#main #recognition .space-y-14 { display: grid; gap: 2rem; }
+main#main #recognition .space-y-14 > section { margin: 0 !important; }
+main#main #recognition ul.grid { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
+main#main #recognition ul.grid > li > :is(button,span)[class*="aspect-"] { aspect-ratio: auto; height: 11rem; }
+main#main #recognition ul.grid > li > span[class*="aspect-"] { height: 5rem; }
+main#main #recognition ul.grid > li > div { padding: 1rem; }
+main#main article > figure.shell { max-width: 70rem !important; }
+main#main article > div.shell.grid[class*="py-16"] { padding-block: 2.25rem; }
+main#main article > div.shell.grid[class*="py-16"] > div { width: 100%; max-width: 44rem; justify-self: center; }
+main#main article > div.shell.grid[class*="py-16"] .prose-legal { max-width: 44rem; }
+main#main > article.shell.grid[class*="pb-24"] { padding-bottom: 2.5rem; }
+@media (min-width: 640px) {
+  main#main #recognition ul.grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 768px) {
+  main#main > section[class*="py-"] { padding-block: 3.5rem !important; }
+  main#main > section:first-child > .shell[class*="py-16"] { padding-block: 3rem; }
+  main#main > section > .shell > ul:is([class*="mt-14"],[class*="mt-12"],[class*="mt-10"]) { margin-top: 2.25rem; }
+  main#main > section:has(.hero-photo) > .shell.relative { padding-block: 1.5rem 3rem; }
+  main#main > section[class*="pt-14"][class*="bg-studio"] { padding-block: 2.5rem 3.25rem !important; }
+  main#main > section:has(> .shell > .bg-charcoal > .relative.grid) { padding-block: 2.5rem !important; }
+  main#main > section > .shell > .bg-charcoal:has(> .relative.grid) { padding-block: 2.5rem; }
+  body:has(main#main) footer > .shell { padding-block: 2.75rem; gap: 2rem; }
+  main#main #recognition ul.grid > li > button[class*="aspect-"] { height: 14rem; }
+  main#main #recognition ul.grid > li > span[class*="aspect-"] { height: 5.5rem; }
+  main#main article > div.shell.grid[class*="py-16"] { padding-block: 3rem; }
+  main#main > article.shell.grid[class*="pb-24"] { padding-bottom: 3.5rem; }
+}
+@media (min-width: 1024px) {
+  main#main #recognition ul.grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  main#main #recognition ul.grid:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  main#main #recognition ul.grid:has(> li:nth-child(2):last-child) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  main#main #recognition ul.grid:has(> li:only-child) { grid-template-columns: minmax(0,1fr); }
+  main#main #recognition .space-y-14 { gap: 2.75rem; }
+}
+@media (min-width: 1280px) {
+  body:has(main#main) .shell { padding-inline: 2rem; }
+  main#main > section[aria-label] > .shell > ul[class*="lg:grid-cols-3"] { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.5rem; }
+}
+/* Prevent intrinsic-width form controls from widening narrow mobile pages. */
+main#main > section > .shell.grid > * { min-width: 0; }
+main#main form input[type="file"] { max-width: 100%; min-width: 0; }
+/* Recognition photographs: edge-to-edge at their native ratio, without cropping or grey letterboxing. */
+main#main #recognition ul.grid > li > button[class*="aspect-"] {
+  height: auto; width: 100%; background: transparent;
+}
+main#main #recognition ul.grid > li > button[class*="aspect-"] > img {
+  position: static !important; display: block; width: 100% !important; height: auto !important;
+  padding: 0; object-fit: contain;
+}
+/* The small horizontal Debitura logo is not an award photograph; keep it crisp. */
+main#main #recognition ul.grid > li > button[class*="aspect-"]:has(> img[alt="Debitura"]) {
+  padding: 1.25rem 1rem;
+}
+main#main #recognition ul.grid > li > button[class*="aspect-"] > img[alt="Debitura"] {
+  width: auto !important; max-width: 100%; margin-inline: auto;
+}
+@media (max-width: 639px) {
+  main#main #recognition ul.grid > li { width: 100%; max-width: 20rem; justify-self: center; }
+}
+@media (min-width: 1024px) {
+  main#main #recognition ul.grid { max-width: 72rem; margin-inline: auto; }
+  main#main #recognition ul.grid:has(> li:nth-child(3):last-child) { max-width: 53.6875rem; }
+  main#main #recognition ul.grid:has(> li:nth-child(2):last-child) { max-width: 35.375rem; }
+  main#main #recognition ul.grid:has(> li:only-child) { max-width: 17.0625rem; }
+}
+/* On phones wide enough for two columns, retain the compact card catalogue. */
+@media (min-width: 375px) and (max-width: 639px) {
+  main#main #recognition ul.grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+  main#main #recognition ul.grid > li { max-width: none; }
+  main#main #recognition ul.grid > li > div { padding: .75rem; overflow-wrap: anywhere; }
+}
