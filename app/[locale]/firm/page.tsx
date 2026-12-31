@@ -37,7 +37,7 @@ export default async function FirmPage({ params }: Props) {
 
   return (
     <>
-      <PageIntro title={t.title} lede={t.lede} eyebrow={dict.home.firmEyebrow} crumbs={[{ label: dict.nav.homeLabel, href: href(locale) }, { label: t.title }]} />
+      <PageIntro title={t.title} lede={t.lede} crumbs={[{ label: dict.nav.homeLabel, href: href(locale) }, { label: t.title }]} />
 
       {/* History */}
       <section className="py-20 md:py-28">
@@ -99,7 +99,7 @@ export default async function FirmPage({ params }: Props) {
       <section id="recognition" className="scroll-mt-28 py-20 md:py-28">
         <div className="shell">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow={t.recognitionEyebrow} title={t.recognitionTitle} />
+            <SectionHeading title={t.recognitionTitle} />
             <a href={chambersProfileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">
               Chambers and Partners
               <ArrowRight aria-hidden className="h-4 w-4" />
@@ -118,13 +118,13 @@ export default async function FirmPage({ params }: Props) {
       {partner && (
         <section className="py-20 md:py-28">
           <div className="shell">
-            <Link href={href(locale, "team", partner.slug)} className="card card-hover group grid overflow-hidden md:grid-cols-12">
+            <SectionHeading title={t.leadershipTitle} />
+            <Link href={href(locale, "team", partner.slug)} className="card card-hover group mt-6 grid overflow-hidden md:grid-cols-12">
               <div className="relative aspect-[4/5] md:col-span-4 md:aspect-auto md:min-h-[26rem]">
                 <Image src="/images/roland-abeng-office-v2.jpg" alt={`${partner.name}, ${partner.title}`} fill quality={80} sizes="(min-width: 768px) 32vw, 100vw" className="object-cover" style={{ objectPosition: "50% 30%" }} />
               </div>
               <div className="flex flex-col p-8 md:col-span-8 md:p-12">
-                <p className="eyebrow self-start">{t.leadershipTitle}</p>
-                <h2 className="display mt-5 text-[clamp(2rem,1.5rem+2vw,3rem)] text-ink">{partner.name}</h2>
+                <h3 className="heading text-[clamp(1.5rem,1.2rem+1.2vw,2rem)] text-ink">{partner.name}</h3>
                 <p className="mt-2 font-medium text-gold-dark">{t.leaderTitle}</p>
                 <p className="mt-6 text-ink-soft">{t.leaderBio}</p>
                 <span className="more mt-auto pt-8">
