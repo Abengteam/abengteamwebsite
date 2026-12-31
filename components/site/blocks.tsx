@@ -100,8 +100,7 @@ export async function ContactBand({ locale, dict }: { locale: Locale; dict: Dict
           <div aria-hidden className="absolute -bottom-32 right-24 h-64 w-64 rounded-full bg-gold/10" />
           <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
-              <p className="eyebrow">{dict.home.contactEyebrow}</p>
-              <h2 className="heading mt-5 text-[clamp(1.875rem,1.4rem+2vw,2.75rem)]">{dict.contactBand.title}</h2>
+              <h2 className="heading text-[clamp(1.875rem,1.4rem+2vw,2.75rem)]">{dict.contactBand.title}</h2>
               <p className="mt-4 max-w-xl text-white/75">{dict.contactBand.body}</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-nowrap lg:col-span-6 lg:justify-end">
