@@ -137,7 +137,6 @@ export default async function PracticeAreaPage({ params }: Props) {
       <PageIntro
         title={area.title}
         lede={area.summary}
-        eyebrow={dict.home.practiceEyebrow}
         crumbs={[{ label: dict.nav.homeLabel, href: href(locale) }, { label: dict.common.backToPractice, href: href(locale, "practice") }, { label: area.title }]}
       />
 
